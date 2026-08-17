@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DriveWatch — Drowsiness Monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="dash">
+
+    <header class="dash-header">
+      <div class="wordmark">
+        <span class="wordmark-icon">◉</span>
+        <span>DRIVE<span class="accent">WATCH</span></span>
+      </div>
+      <div class="header-right">
+        <p id="apiStatus" class="pill">connecting…</p>
+        <button id="themeToggle" class="theme-toggle" title="Toggle light/dark">🌙</button>
+      </div>
+    </header>
+
+    <main class="dash-grid">
+
+      <!-- Windshield / camera panel -->
+      <section class="panel windshield">
+        <div class="panel-label"><span>01</span> CAMERA FEED</div>
+        <div class="glass">
+          <video id="video" autoplay playsinline muted></video>
+          <canvas id="canvas" style="display:none;"></canvas>
+          <div class="glass-hud">
+            <span class="hud-dot" id="hudDot"></span>
+            <span id="hudText">STANDBY</span>
+          </div>
+        </div>
+        <div class="controls">
+          <button id="startBtn" class="btn btn-start">Start Monitoring</button>
+          <button id="stopBtn" class="btn btn-stop" disabled>Stop</button>
+        </div>
+
+        <div class="session-stats">
+          <div class="stat">
+            <span class="stat-label">SESSION TIME</span>
+            <span class="stat-value" id="sessionTime">00:00</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">FRAMES CHECKED</span>
+            <span class="stat-value" id="frameCount">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">ALERT RATE</span>
+            <span class="stat-value" id="alertRate">—</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Instrument cluster -->
+      <section class="panel cluster">
+        <div class="panel-label"><span>02</span> ALERTNESS GAUGE</div>
+
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 200 118" class="gauge-svg">
+            <path class="gauge-track" d="M14,108 A86,86 0 0 1 186,108"></path>
+            <path id="gaugeArc" class="gauge-arc" d="M14,108 A86,86 0 0 1 186,108"></path>
+            <g id="needleGroup" style="transform-origin: 100px 108px;">
+              <line x1="100" y1="108" x2="100" y2="30" id="gaugeNeedle" class="gauge-needle"></line>
+            </g>
+            <circle cx="100" cy="108" r="7" class="gauge-hub"></circle>
+          </svg>
+          <div class="gauge-readout">
+            <span id="gaugeValue">--</span>
+            <small>ALERTNESS</small>
+          </div>
+        </div>
+
+        <div id="statusBox" class="status-strip status-idle">Camera off</div>
+
+        <div class="readouts">
+          <div class="readout">
+            <span class="readout-label">EYES</span>
+            <span class="readout-value" id="eyeResult">—</span>
+          </div>
+          <div class="readout">
+            <span class="readout-label">MOUTH</span>
+            <span class="readout-value" id="mouthResult">—</span>
+          </div>
+        </div>
+
+        <label class="debug-toggle">
+          <input type="checkbox" id="debugToggle">
+          <span>Show model input (debug)</span>
+        </label>
+        <div id="debugCrops" class="debug-crops" style="display:none;">
+          <div><p>Eye crop</p><img id="eyeCropImg" alt="eye crop"></div>
+          <div><p>Mouth crop</p><img id="mouthCropImg" alt="mouth crop"></div>
+        </div>
+      </section>
+
+      <!-- Trip log -->
+      <section class="panel triplog">
+        <div class="panel-label"><span>03</span> EVENT LOG — <span id="eventCount">0</span> RECORDED</div>
+        <ul id="eventLog" class="log-list">
+          <li class="log-empty">No drowsiness events yet this session.</li>
+        </ul>
+      </section>
+
+      <!-- About -->
+      <section class="panel about">
+        <div class="panel-label"><span>04</span> ABOUT THIS PROJECT</div>
+        <p class="about-text">
+          DriveWatch detects driver drowsiness in real time from webcam video.
+          A face detector (MTCNN) locates the eyes and mouth, then a MobileNetV3
+          classifier — trained on the
+          <a href="https://www.kaggle.com/datasets/serenaraju/yawn-eye-dataset-new" target="_blank" rel="noopener">Yawn/Eye dataset</a>
+          — checks each region for closed eyes or yawning. Three consecutive
+          drowsy frames trigger an alarm and log an event below.
+        </p>
+        <div class="about-grid">
+          <div class="about-stat"><span>99–100%</span><small>test accuracy</small></div>
+          <div class="about-stat"><span>MobileNetV3</span><small>classifier</small></div>
+          <div class="about-stat"><span>MTCNN</span><small>face detection</small></div>
+          <div class="about-stat"><span>FastAPI</span><small>backend</small></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
